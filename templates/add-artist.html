@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавить артиста - Музыкальная Коллекция</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.1.0/font/bootstrap-icons.css">
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        .main-content {
+            flex: 1;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #31343d 0%, #4ba0a2 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        footer {
+            margin-top: auto;
+        }
+    </style>
+</head>
+<body>
+    <!-- Навигация -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-music-note-beamed"></i> Музыкальная Коллекция
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Галерея</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/add-artist">Добавить артиста</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/profile">Профиль</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">Выход</a>
+                    </li>
+                    <li class="nav-item">
+                        <span class="nav-link text-light">
+                            <i class="bi bi-person-circle"></i> {{ current_user.username }}
+                        </span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Заголовок страницы -->
+    <div class="page-header">
+        <div class="container">
+            <h1><i class="bi bi-plus-circle"></i> Добавить артиста</h1>
+            <p class="mb-0">Добавьте нового артиста вашу коллекцию</p>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="container main-content">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card shadow-sm">
+                    <div class="card-body p-4">
+                        <form method="POST" action="/add-artist">
+                            <div class="mb-3">
+                                <label for="name" class="form-label">
+                                    <i class="bi bi-person-badge"></i> Имя артиста <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control" id="name" name="name" 
+                                       required minlength="1" maxlength="100" 
+                                       placeholder="Например: The Beatles">
+                                <div class="form-text">Обязательное поле (1-100 символов)</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="genre" class="form-label">
+                                    <i class="bi bi-music-note"></i> Жанр
+                                </label>
+                                <input type="text" class="form-control" id="genre" name="genre" 
+                                       maxlength="100" placeholder="Например: Rock, Pop, Jazz">
+                                <div class="form-text">Необязательное поле</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="description" class="form-label">
+                                    <i class="bi bi-card-text"></i> Описание
+                                </label>
+                                <textarea class="form-control" id="description" name="description" 
+                                          rows="4" placeholder="Краткое описание артиста..."></textarea>
+                                <div class="form-text">Необязательное поле</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    <i class="bi bi-vinyl"></i> Альбомы
+                                </label>
+                                <div id="albums-container">
+                                    <div class="album-input-group mb-2">
+                                        <div class="input-group">
+                                            <input type="text" class="form-control" name="albums" 
+                                                   placeholder="Название альбома" maxlength="200">
+                                            <input type="number" class="form-control" name="release_years" 
+                                                   placeholder="Год выпуска" min="1900" max="2100" style="max-width: 120px;">
+                                            <button type="button" class="btn btn-outline-danger" onclick="removeAlbum(this)" disabled>
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addAlbum()">
+                                    <i class="bi bi-plus-circle"></i> Добавить альбом
+                                </button>
+                                <div class="form-text">Необязательное поле. Добавьте альбомы для этого артиста</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">
+                                    <i class="bi bi-music-note-list"></i> Плейлисты
+                                </label>
+                                <div id="playlists-container">
+                                    <div class="input-group mb-2 playlist-input-group">
+                                        <input type="text" class="form-control" name="playlists" 
+                                               placeholder="Название плейлиста" maxlength="200">
+                                        <button type="button" class="btn btn-outline-danger" onclick="removePlaylist(this)" disabled>
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addPlaylist()">
+                                    <i class="bi bi-plus-circle"></i> Добавить плейлист
+                                </button>
+                                <div class="form-text">Необязательное поле. Добавьте плейлисты для этого артиста</div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-check-circle"></i> Добавить артиста
+                                </button>
+                                <a href="/" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left"></i> Отмена
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Информационная карточка -->
+                <div class="card mt-4 border-info">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="bi bi-info-circle text-info"></i> Информация
+                        </h5>
+                        <p class="card-text mb-0">
+                            <small>Только авторизованные пользователи могут добавлять артистов. 
+                            Ваши артисты будут видны всем пользователям на главной странице, 
+                            но редактировать и удалять их сможете только вы.</small>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-light text-center py-4">
+        <div class="container">
+            <p class="mb-0">&copy; 2025 Музыкальная Коллекция API. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function addAlbum() {
+            const container = document.getElementById('albums-container');
+            const newAlbum = document.createElement('div');
+            newAlbum.className = 'album-input-group mb-2';
+            newAlbum.innerHTML = `
+                <div class="input-group">
+                    <input type="text" class="form-control" name="albums" 
+                           placeholder="Название альбома" maxlength="200">
+                    <input type="number" class="form-control" name="release_years" 
+                           placeholder="Год выпуска" min="1900" max="2100" style="max-width: 120px;">
+                    <button type="button" class="btn btn-outline-danger" onclick="removeAlbum(this)">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+            `;
+            container.appendChild(newAlbum);
+            updateRemoveAlbumButtons();
+        }
+
+        function removeAlbum(button) {
+            const albumGroup = button.closest('.album-input-group');
+            albumGroup.remove();
+            updateRemoveAlbumButtons();
+        }
+
+        function updateRemoveAlbumButtons() {
+            const albumGroups = document.querySelectorAll('.album-input-group');
+            albumGroups.forEach((group, index) => {
+                const removeBtn = group.querySelector('button');
+                removeBtn.disabled = albumGroups.length === 1;
+            });
+        }
+
+        function addPlaylist() {
+            const container = document.getElementById('playlists-container');
+            const newPlaylist = document.createElement('div');
+            newPlaylist.className = 'input-group mb-2 playlist-input-group';
+            newPlaylist.innerHTML = `
+                <input type="text" class="form-control" name="playlists" 
+                       placeholder="Название плейлиста" maxlength="200">
+                <button type="button" class="btn btn-outline-danger" onclick="removePlaylist(this)">
+                    <i class="bi bi-trash"></i>
+                </button>
+            `;
+            container.appendChild(newPlaylist);
+            updateRemoveButtons();
+        }
+
+        function removePlaylist(button) {
+            const playlistGroup = button.closest('.playlist-input-group');
+            playlistGroup.remove();
+            updateRemoveButtons();
+        }
+
+        function updateRemoveButtons() {
+            const playlistGroups = document.querySelectorAll('.playlist-input-group');
+            playlistGroups.forEach((group, index) => {
+                const removeBtn = group.querySelector('button');
+                removeBtn.disabled = playlistGroups.length === 1;
+            });
+        }
+    </script>
+</body>
+</html>

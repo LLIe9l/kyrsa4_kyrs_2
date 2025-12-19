@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -16,6 +16,8 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
     artists: Mapped[list["Artist"]] = relationship(back_populates="owner")
+    albums: Mapped[list["Album"]] = relationship(back_populates="owner")
+    playlists: Mapped[list["Playlist"]] = relationship(back_populates="owner")
 
 
 class Artist(Base):
@@ -28,5 +30,31 @@ class Artist(Base):
     owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
 
     owner: Mapped["User"] = relationship(back_populates="artists")
+    playlists: Mapped[list["Playlist"]] = relationship(back_populates="artist", cascade="all, delete-orphan")
+    albums: Mapped[list["Album"]] = relationship(back_populates="artist", cascade="all, delete-orphan")
 
+
+class Playlist(Base):
+    __tablename__ = "playlists"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    artist_id: Mapped[int | None] = mapped_column(ForeignKey("artists.id", ondelete="CASCADE"), nullable=True)
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+
+    artist: Mapped["Artist"] = relationship(back_populates="playlists")
+    owner: Mapped["User"] = relationship(back_populates="playlists")
+
+
+class Album(Base):
+    __tablename__ = "albums"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    release_year: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    artist_id: Mapped[int] = mapped_column(ForeignKey("artists.id", ondelete="CASCADE"))
+    owner_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+
+    artist: Mapped["Artist"] = relationship(back_populates="albums")
+    owner: Mapped["User"] = relationship(back_populates="albums")
 

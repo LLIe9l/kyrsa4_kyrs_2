@@ -3,6 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app import schemas
 from app.auth_utils import get_current_user
@@ -23,9 +24,9 @@ async def list_artists(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    query: Select[tuple[Artist]] = select(Artist).where(Artist.owner_id == current_user.id)
+    query: Select[tuple[Artist]] = select(Artist).where(Artist.owner_id == current_user.id).options(selectinload(Artist.owner), selectinload(Artist.playlists), selectinload(Artist.albums))
     result = await db.execute(query)
-    artists = result.scalars().all()
+    artists = result.scalars().unique().all()
     return artists
 
 
@@ -50,6 +51,12 @@ async def create_artist(
     db.add(artist)
     await db.commit()
     await db.refresh(artist)
+    result = await db.execute(
+        select(Artist)
+        .where(Artist.id == artist.id)
+        .options(selectinload(Artist.owner), selectinload(Artist.playlists), selectinload(Artist.albums))
+    )
+    artist = result.scalar_one()
     return artist
 
 
@@ -64,7 +71,11 @@ async def get_artist(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    result = await db.execute(select(Artist).where(Artist.id == artist_id, Artist.owner_id == current_user.id))
+    result = await db.execute(
+        select(Artist)
+        .where(Artist.id == artist_id, Artist.owner_id == current_user.id)
+        .options(selectinload(Artist.owner), selectinload(Artist.playlists), selectinload(Artist.albums))
+    )
     artist = result.scalar_one_or_none()
     if not artist:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Артист не найден")
@@ -83,7 +94,11 @@ async def update_artist_put(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    result = await db.execute(select(Artist).where(Artist.id == artist_id, Artist.owner_id == current_user.id))
+    result = await db.execute(
+        select(Artist)
+        .where(Artist.id == artist_id, Artist.owner_id == current_user.id)
+        .options(selectinload(Artist.owner), selectinload(Artist.playlists), selectinload(Artist.albums))
+    )
     artist = result.scalar_one_or_none()
     if not artist:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Артист не найден")
@@ -94,7 +109,12 @@ async def update_artist_put(
 
     db.add(artist)
     await db.commit()
-    await db.refresh(artist)
+    result = await db.execute(
+        select(Artist)
+        .where(Artist.id == artist.id)
+        .options(selectinload(Artist.owner), selectinload(Artist.playlists), selectinload(Artist.albums))
+    )
+    artist = result.scalar_one()
     return artist
 
 
@@ -110,7 +130,11 @@ async def update_artist_patch(
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    result = await db.execute(select(Artist).where(Artist.id == artist_id, Artist.owner_id == current_user.id))
+    result = await db.execute(
+        select(Artist)
+        .where(Artist.id == artist_id, Artist.owner_id == current_user.id)
+        .options(selectinload(Artist.owner), selectinload(Artist.playlists), selectinload(Artist.albums))
+    )
     artist = result.scalar_one_or_none()
     if not artist:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Артист не найден")
@@ -121,7 +145,12 @@ async def update_artist_patch(
 
     db.add(artist)
     await db.commit()
-    await db.refresh(artist)
+    result = await db.execute(
+        select(Artist)
+        .where(Artist.id == artist.id)
+        .options(selectinload(Artist.owner), selectinload(Artist.playlists), selectinload(Artist.albums))
+    )
+    artist = result.scalar_one()
     return artist
 
 
